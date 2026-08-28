@@ -19,7 +19,7 @@ export default function CategoryTabs({
   };
 
   return (
-    <div className="flex justify-center gap-4 my-8">
+    <div className="flex justify-center gap-2 md:gap-4 py-6 md:py-8 px-4 bg-neutral-50">
       {categories.map((category) => {
         const isActive = activeCategory === category;
 
@@ -27,11 +27,12 @@ export default function CategoryTabs({
           <button
             key={category}
             onClick={() => handleClick(category)}
-            className={`px-6 py-2 rounded-full border transition ${
+            aria-current={isActive ? "page" : undefined}
+            className={`px-3 py-1.5 md:px-6 md:py-2 text-sm md:text-base rounded-full bg-white text-black transition ${
               isActive
-                ? "bg-black text-white"
-                : "bg-white text-black hover:bg-gray-100"
-            }`}
+                ? "border-2 border-black"
+                : "border-2 border-neutral-300 hover:bg-gray-100"
+            }`} 
           >
             {category.charAt(0).toUpperCase() + category.slice(1)}
           </button>

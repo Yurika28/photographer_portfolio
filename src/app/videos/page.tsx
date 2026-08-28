@@ -32,18 +32,18 @@ export default async function VideosPage({ searchParams }: VideosPageProps) {
   const videos = await getEventVideosByCategory(activeCategory);
 
   return (
-    <div>
-        <header className="w-full bg-neutral-200">
+    <div className="bg-neutral-200">
+        <header className="w-full">
             <Logo/>
             <Image src="/images/torn-paper-divider-upper.png" alt="page divider" width={1200} height={80} className="w-full h-auto" />
         </header>
         <CategoryTabs activeCategory={activeCategory} basePath="/videos" />
-        <main className="w-full bg-neutral-200">
+        <main className="w-full">
             <Image src="/images/torn-paper-divider-lower.png" alt="page divider" width={1200} height={80} className="w-full h-auto" />
             <VideoGrid videos={videos} />
             <Image src="/images/torn-paper-divider-upper.png" alt="page divider" width={1200} height={80} className="w-full h-auto" />
         </main>
-        <footer  className="bg-neutral-200">
+        <footer>
             <Image src="/images/torn-paper-divider-lower.png" alt="page divider" width={1200} height={80} className="w-full h-auto" />
             <Contacts/>
         </footer>

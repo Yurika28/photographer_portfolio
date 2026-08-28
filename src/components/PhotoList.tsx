@@ -1,15 +1,9 @@
-import { createClient } from "@supabase/supabase-js";
+"use server";
+
 import { Suspense } from "react";
-import type { Photo } from "@/library/getPhotos";
-import ClientMasonryGrid from "@/components/ClientMasonryGrid"; 
-
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY! 
-);
-
-
+import { getPhotosByCategory } from "@/library/getPhotos";
+import type { Photo, Category } from "@/library/getPhotos";
+import ClientMasonryGrid from "@/components/ClientMasonryGrid";
 
 function PhotoGridSkeleton() {
   return (
@@ -72,140 +66,24 @@ function PhotoGridSkeleton() {
   );
 }
 
-const MAX_FILE_SIZE =
-  (Number(process.env.NEXT_PUBLIC_MAX_FILE_SIZE_MB) || 5) * 1024 * 1024;
-
-async function fetchEventPhotos(event: string, bucketName: string): Promise<Photo[]> {
-  try {
-    console.log(`Fetching photos from ${event}/foto...`);
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-    const { data: files, error } = await supabase.storage
-      .from(bucketName)
-      .list(`${event}/foto`, {
-        limit: 50,
-        sortBy: { column: "name", order: "asc" },
-      });
-
-    clearTimeout(timeoutId);
-
-    if (error) {
-      console.error(`Error fetching ${event} photos:`, error.message);
-      return [];
-    }
-
-    if (!files || files.length === 0) {
-      console.log(`No files found in ${event}/foto`);
-      return [];
-    }
-
-    const imageFiles = files.filter((file) => {
-      const ext = file.name.toLowerCase();
-      const isImage =
-        ext.endsWith(".jpg") ||
-        ext.endsWith(".jpeg") ||
-        ext.endsWith(".png") ||
-        ext.endsWith(".webp") ||
-        ext.endsWith(".gif");
-
-      const fileSize = file.metadata?.size ?? 0;
-      const isWithinLimit = fileSize <= MAX_FILE_SIZE;
-
-      if (isImage && !isWithinLimit) {
-        console.warn(
-          `⛔ Skipping large file: ${file.name} (${(fileSize / (1024 * 1024)).toFixed(2)} MB)`
-        );
-      }
-
-      return isImage && isWithinLimit;
-    });
-
-    if (imageFiles.length === 0) {
-      console.log(`No image files found in ${event}/foto`);
-      return [];
-    }
-
-    const shuffled = imageFiles.sort(() => Math.random() - 0.5);
-
-    console.log(`Selected ${shuffled.length} valid photos from ${event}`);
-
-    return shuffled.map((file) => {
-      const { data } = supabase.storage
-        .from(bucketName)
-        .getPublicUrl(`${event}/foto/${file.name}`);
-
-      return {
-        id: `${event}/foto/${file.name}`,
-        url: data.publicUrl,
-        name: file.name,
-        category: event.toLowerCase() as Photo["category"],
-      };
-    });
-  } catch (err) {
-    if (err instanceof Error && err.name === "AbortError") {
-      console.error(`Timeout fetching ${event} photos`);
-    } else {
-      console.error(`Error processing ${event}:`, err);
-    }
-    return [];
-  }
-}
-
-
-
 export default async function PhotoList() {
-  const bucketName = "event_files";
-  const eventFolders = ["Event", "Graduation", "Wedding"];
-  
-  let allPhotos: Photo[] = [];
-  const fetchErrors: string[] = [];
+  const categories: Category[] = ["event", "graduation", "wedding"];
 
-  console.log('Starting to fetch photos from all events...');
+  const PHOTOS_PER_CATEGORY = 10;
 
-  try {
-    // Process folders in parallel for better performance
-    const photoPromises = eventFolders.map(async (event) => {
-      try {
-        const photos = await fetchEventPhotos(event, bucketName);
-        console.log(`✓ ${event}: ${photos.length} photos loaded`);
-        return photos;
-      } catch (error) {
-        const errorMsg = `Failed to load ${event}: ${error instanceof Error ? error.message : 'Unknown error'}`;
-        console.error(errorMsg);
-        fetchErrors.push(errorMsg);
-        return [];
-      }
-    });
+  const photoArrays = await Promise.all(
+    categories.map((category) =>
+      getPhotosByCategory(category)
+        .then((photos) => photos.slice(0, PHOTOS_PER_CATEGORY))
+        .catch((err) => {
+          console.error(`Failed to load ${category} photos:`, err);
+          return [] as Photo[];
+        })
+    )
+  );
 
-    // Wait for all promises to resolve
-    const photoArrays = await Promise.all(photoPromises);
-    allPhotos = photoArrays.flat();
+  const allPhotos = photoArrays.flat().sort(() => Math.random() - 0.5);
 
-    console.log(`Total photos loaded: ${allPhotos.length}`);
-
-  } catch (error) {
-    console.error('Error in main fetch process:', error);
-    fetchErrors.push(`Main process error: ${error instanceof Error ? error.message : 'Unknown error'}`);
-  }
-
-  // Final shuffle for more randomness
-  allPhotos = allPhotos.sort(() => Math.random() - 0.5);
-
-  
-  if (process.env.NODE_ENV === 'development') {
-    console.log('Fetch summary:', {
-      totalPhotos: allPhotos.length,
-      errors: fetchErrors,
-      eventCounts: eventFolders.map(event => ({
-        event,
-        count: allPhotos.filter(p => p.category === event).length
-      }))
-    });
-  }
-
-  // Handle empty state
   if (allPhotos.length === 0) {
     return (
       <div className="w-full max-w-4xl mx-auto py-12">
@@ -217,19 +95,7 @@ export default async function PhotoList() {
               </svg>
             </div>
             <h3 className="text-lg font-medium text-gray-900 mb-2">No photos found</h3>
-            <p className="text-sm mb-4">
-              Check if photos exist in bucket &quot;{bucketName}&quot; under folders: {eventFolders.join(', ')}
-            </p>
-            {fetchErrors.length > 0 && (
-              <div className="text-xs text-red-500 mt-4 p-3 bg-red-50 rounded-lg">
-                <p className="font-medium mb-2">Errors encountered:</p>
-                <ul className="text-left space-y-1">
-                  {fetchErrors.map((error, i) => (
-                    <li key={i}>• {error}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <p className="text-sm">Check that photos are uploaded to Cloudinary under portfolio/event/foto, portfolio/graduation/foto, portfolio/wedding/foto</p>
           </div>
         </div>
       </div>
@@ -237,10 +103,8 @@ export default async function PhotoList() {
   }
 
   return (
-    <>
-      <Suspense fallback={<PhotoGridSkeleton />}>
-        <ClientMasonryGrid photos={allPhotos} />
-      </Suspense>
-    </>
+    <Suspense fallback={<PhotoGridSkeleton />}>
+      <ClientMasonryGrid photos={allPhotos} />
+    </Suspense>
   );
 }

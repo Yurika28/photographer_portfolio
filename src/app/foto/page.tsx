@@ -30,20 +30,20 @@ export default async function FotoPage({
   const photos = await getPhotosByCategory(activeCategory);
 
   return (
-    <div >
-      <header className="w-full bg-neutral-200">
+    <div className="bg-neutral-200">
+      <header className="w-full">
         <Logo/>
         <Image src="/images/torn-paper-divider-upper.png" alt="page divider" width={1200} height={80} className="w-full h-auto" />
       </header>
       <CategoryTabs activeCategory={activeCategory} basePath="/foto" />
 
-      <main className="bg-neutral-200"> 
+      <main>
         <Image src="/images/torn-paper-divider-lower.png" alt="page divider" width={1200} height={80} className="w-full h-auto" />
         <MasonryGrid photos={photos} />
         <Image src="/images/torn-paper-divider-upper.png" alt="page divider" width={1200} height={80} className="w-full h-auto" />
       </main>
 
-      <footer className="bg-neutral-200">
+      <footer>
         <Image src="/images/torn-paper-divider-lower.png" alt="page divider" width={1200} height={80} className="w-full h-auto" />
         <Contacts/>
       </footer>
