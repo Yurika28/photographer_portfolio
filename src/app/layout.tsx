@@ -21,6 +21,11 @@ export const metadata: Metadata = {
     description:
       "Professional photographer and videographer based in Bali with over eight years of experience. Specializing in events, weddings, and graduation photography.",
     type: "website",
+    images: [
+      {
+        url: "/images/profile.png",
+      },
+    ],
   },
 };
 
