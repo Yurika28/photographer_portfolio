@@ -1,13 +1,16 @@
 # Bagus Ananda — Photographer & Videographer Portfolio
 
-A portfolio website for Bagus Ananda, a photographer and videographer based in Bali specializing in events, weddings, and graduation photography. Built with Next.js (App Router), it showcases a category-filterable photo/video gallery backed by Cloudinary, animated scroll interactions, and a Google Drive → Supabase media sync pipeline.
+A portfolio website for Bagus Ananda, a photographer and videographer based in Bali specializing in events, weddings, and graduation photography — built for showcasing his work and letting prospective clients browse his gallery by category.
 
-## Overview
+**Live demo:** [geenphovid-graphy.vercel.app](https://geenphovid-graphy.vercel.app/)
 
-- **Home page** — animated hero header with a parallax profile image, an "About Me" section with scroll-driven parallax/scale/typography animations, a shuffled masonry photo grid, and three rotating video strips.
-- **`/foto`** — full photo gallery filterable by category (Event / Wedding / Graduation).
-- **`/videos`** — full video gallery filterable by the same categories.
-- **Media pipeline** — photos and videos are served from Cloudinary; an internal API route can sync files from Google Drive folders into Supabase Storage and a Postgres metadata table for archival/admin purposes (see `SUPABASE_SETUP.md`).
+## Features
+
+- Animated hero header with a parallax profile image and scroll-driven "About Me" section
+- Shuffled masonry photo grid and rotating video strips on the home page
+- Full photo gallery (`/foto`) and video gallery (`/videos`), filterable by category (Event / Wedding / Graduation)
+- Media served from Cloudinary for fast, optimized delivery
+- Internal API route to sync media from Google Drive into Supabase Storage for archival/admin use
 
 ## Tech Stack
 
@@ -17,47 +20,14 @@ A portfolio website for Bagus Ananda, a photographer and videographer based in B
 | Language | TypeScript |
 | UI library | React 19 |
 | Styling | Tailwind CSS v4 |
-| Media hosting/delivery | Cloudinary (`cloudinary` Node SDK) |
+| Media hosting/delivery | Cloudinary |
 | File sync source | Google Drive API (`googleapis`) |
-| Backend data store | Supabase (Postgres + Storage) via `@supabase/supabase-js` |
+| Backend data store | Supabase (Postgres + Storage) |
 | Image processing | `sharp` |
 | Icons | `react-icons` |
 | HTTP client | `axios` |
+| Hosting | Vercel |
 | Linting | ESLint 9 (`eslint-config-next`) |
-| Fonts | `next/font` (Geist, Geist Mono, Ms Madi) |
-
-## Dependencies
-
-### Production
-
-| Package | Version |
-|---|---|
-| `next` | 15.3.4 |
-| `react` | ^19.0.0 |
-| `react-dom` | ^19.0.0 |
-| `@supabase/supabase-js` | ^2.50.3 |
-| `cloudinary` | ^2.7.0 |
-| `next-cloudinary` | ^6.17.5 |
-| `googleapis` | ^162.0.0 |
-| `axios` | ^1.10.0 |
-| `sharp` | ^0.34.4 |
-| `react-icons` | ^5.5.0 |
-
-### Development
-
-| Package | Version |
-|---|---|
-| `typescript` | ^5 |
-| `tailwindcss` | ^4 |
-| `@tailwindcss/postcss` | ^4 |
-| `eslint` | ^9 |
-| `eslint-config-next` | 15.3.4 |
-| `@eslint/eslintrc` | ^3 |
-| `tsx` | ^4.20.6 |
-| `@types/node` | ^20 |
-| `@types/react` | ^19 |
-| `@types/react-dom` | ^19 |
-| `@types/sharp` | ^0.32.0 |
 
 ## Project Structure
 
@@ -80,7 +50,7 @@ src/
 
 - Node.js 20+
 - A Cloudinary account (for photo/video hosting)
-- A Supabase project and/or Google Drive API access (optional, only needed for the Drive → Supabase sync route — see `SUPABASE_SETUP.md`)
+- A Supabase project and/or Google Drive API access (optional, only needed for the Drive → Supabase sync route)
 
 ### Environment variables
 
@@ -101,8 +71,6 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 SUPABASE_BUCKET=
 ```
-
-See `SUPABASE_SETUP.md` for step-by-step Supabase setup instructions.
 
 ### Install & run
 
